@@ -1,0 +1,34 @@
+*
+!.zshrc
+!.zshenv
+!.profile
+!.gitignore
+!.bashrc
+!.bash_profile
+!remaps-install.sh
+!tools-install.sh
+
+# .config is ignored by `*`, and git won't look inside an ignored directory,
+# so un-ignore it, re-ignore its contents, then allow specific subdirectories.
+!.config
+.config/*
+!.config/keyd
+!.config/keyd/*
+!.config/karabiner
+!.config/karabiner/*
+# Karabiner-Elements writes backups and other state next to karabiner.json
+.config/karabiner/automatic_backups/
+.config/karabiner/assets/
+
+# Emacs: track only init.el; elpa/, tree-sitter/, backups etc. are generated
+!.emacs.d
+.emacs.d/*
+!.emacs.d/init.el
+
+# Neovim: track everything recursively (nested dirs included), minus generated/local state.
+# (.config/nvim/.gitignore additionally covers tags, spell/, node_modules, etc.)
+!.config/nvim
+!.config/nvim/**
+.config/nvim/node_modules/
+.config/nvim/.claude/
+
