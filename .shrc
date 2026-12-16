@@ -1,0 +1,34 @@
+# Interactive setup shared by zsh (.zshrc) and bash (.bashrc): aliases and lazy tool loaders.
+# Env + PATH live in ~/.profile. Prompt, history and completion are per-shell (.zshrc / .bashrc).
+# Keep this to syntax both shells accept. OS differences branch on $DOTFILES_OS (set in ~/.profile).
+
+alias gs="git status"
+alias gfpl="git fetch && git pull "
+alias vimdiff="nvim -d"
+alias serve="deno run --allow-net --allow-read jsr:@std/http/file-server"
+alias n=nvim
+
+# Search shell history: fh <grep args>. (-a: zsh history can contain bytes grep calls binary.)
+fh() { grep -a "$@" "$HISTFILE"; }
+
+case $DOTFILES_OS in
+  darwin)
+    alias ls="ls -G"
+    alias code="open -b com.microsoft.VSCode"
+    # use to get Cursor id: osascript -e 'id of app "Cursor"'
+    alias cursor="open -b com.todesktop.230313mzl4w4u92"
+    alias obsidian="open -b md.obsidian"
+    ;;
+  *)
+    alias ls="ls --color=auto"
+    ;;
+esac
+
+# Heavy tool inits load on first use (they cost seconds under AV scanning). The binaries are
+# already on PATH via ~/.profile; node comes from the nvm default alias, resolved there without nvm.sh.
+nvm()   { unset -f nvm;   . "$NVM_DIR/nvm.sh" --no-use; nvm "$@"; }
+sdk()   { unset -f sdk;   . "$SDKMAN_DIR/bin/sdkman-init.sh"; sdk "$@"; }
+rbenv() { unset -f rbenv; eval "$(command rbenv init - "${ZSH_VERSION:+zsh}${BASH_VERSION:+bash}")"; rbenv "$@"; }
+
+# Untracked per-machine additions (private aliases etc.)
+[ -r "$HOME/.shrc.local" ] && . "$HOME/.shrc.local"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bootstrap the tools whose PATH entries live in ~/.profile, ~/.zshenv and ~/.zshrc.
+# Bootstrap the tools whose PATH entries live in ~/.profile and ~/.zshenv.
 # Plain and sequential. Safe to re-run: a step is skipped when its tool is already there.
 #
 # Needs: curl git tar unzip zip. Everything installs under $HOME; no sudo.
@@ -9,7 +9,6 @@
 
 set -eo pipefail   # no -u: nvm and sdkman aren't nounset-safe
 
-OS=$(uname -s)
 skipped=
 step() { printf '\n==> %s\n' "$*"; }
 
@@ -23,7 +22,7 @@ fi
 # Several installers append to shell rc files, which are tracked in git. Each is told not to
 # below where it has a flag; as a backstop, snapshot the rc files now and restore any that changed.
 TMP=$(mktemp -d)
-RC_FILES=(.zshrc .zshenv .zprofile .bashrc .bash_profile .profile)
+RC_FILES=(.zshrc .zshenv .zprofile .bashrc .bash_profile .profile .shrc)
 for f in "${RC_FILES[@]}"; do
   if [ -f "$HOME/$f" ]; then cp -p "$HOME/$f" "$TMP/$f"; fi
 done
@@ -91,13 +90,8 @@ if [ -z "$(ls "$NVM_DIR/versions/node" 2>/dev/null)" ]; then
   ( set +e; . "$NVM_DIR/nvm.sh"; nvm install --lts && nvm alias default "$(nvm current | cut -d. -f1)" )
 fi
 
-# $PNPM_HOME/bin. Same location .zshrc uses.
+# $PNPM_HOME/bin. PNPM_HOME comes from ~/.profile (sourced above).
 step "pnpm"
-case "$OS" in
-  Darwin) PNPM_HOME="$HOME/Library/pnpm" ;;
-  *) PNPM_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/pnpm" ;;
-esac
-export PNPM_HOME
 if [ ! -d "$PNPM_HOME" ]; then
   curl -fsSL https://get.pnpm.io/install.sh | PNPM_NO_MODIFY_PATH=1 sh -
 fi
@@ -106,7 +100,7 @@ fi
 # `tsc --lsp --stdio` is its language server. The other servers are the Node-based ones.
 # Subshell re-sources ~/.profile so the node nvm just installed is on PATH for the servers' shebangs.
 step "pnpm globals (typescript, language servers)"
-( set +e; . "$HOME/.profile"; export PATH="$PNPM_HOME/bin:$PATH"
+( set +e; . "$HOME/.profile"
   pnpm add -g typescript typescript-language-server @vtsls/language-server @astrojs/language-server )
 
 if [ -n "$skipped" ]; then
