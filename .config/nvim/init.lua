@@ -199,7 +199,9 @@ vim.keymap.set('n', '<leader>l', ':lua ToggleLocList()<CR>', { noremap = true, s
 -- TODO: limit jumplist to file directory and or support jumplist tree or advanced stuff
 
 -- ctrl+` for term toggle
-vim.keymap.set({ 'n', 't' }, '<C-`>', function()
+-- Also bind <C-Space>: terminals without kitty-keyboard-protocol support (e.g. VTE < 0.78,
+-- so mate-terminal) send ctrl+` as a NUL byte, which nvim reads as <C-Space>.
+local toggle_terminal = function()
   -- Already in the terminal: "hide" it by jumping back
   if vim.bo.buftype == 'terminal' then
     vim.api.nvim_feedkeys(vim.keycode '<C-\\><C-n><C-o>', 'n', false)
@@ -225,7 +227,10 @@ vim.keymap.set({ 'n', 't' }, '<C-`>', function()
     end
   end
   vim.cmd 'terminal'
-end, { noremap = true, silent = true })
+end
+
+vim.keymap.set({ 'n', 't' },  '<C-`>', toggle_terminal, { noremap = true, silent = true })
+vim.keymap.set({ 'n', 't' }, '<C-Space>', toggle_terminal, { noremap = true, silent = true })
 
 -- NOTE: Some terminals have colliding keymaps or are not able to send distinct keycodes
 -- vim.keymap.set("n", "<C-S-h>", "<C-w>H", { desc = "Move window to the left" })
